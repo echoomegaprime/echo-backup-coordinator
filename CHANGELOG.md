@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- `sdk/actions.json` lists every route, cron and operator-tool flag with its proposed SDK capability
+  id, and `tests/sdk-manifest.test.mjs` fails when the list and the code differ.
+
 ### Changed
 
 - The tests run with Vitest instead of the test runner of Node, so that the ECHO Finisher can run

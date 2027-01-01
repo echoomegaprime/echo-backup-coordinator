@@ -256,7 +256,7 @@
     {
       "cap_id": null,
       "kind": "cron",
-      "schedule": "0 3 * * 7",
+      "schedule": "0 3 * * SUN",
       "auth": "worker_scheduler",
       "mutating": true,
       "danger_tier": 1,

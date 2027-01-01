@@ -59,7 +59,7 @@ the wrong store, so this Worker uses its own domain.
 | `echo.backup_coordinator.sample_restore_check` | `local_backup_check.py --source --manifest --scratch --expect-device` | host-local | 1 | unregistered, needs a handler |
 | (none) | cron `0 */6 * * *`: scheduled-backup check | scheduler | 1 | not invocable |
 | (none) | cron `0 2 * * *`: nightly D1 backup | scheduler | 1 | not invocable |
-| (none) | cron `0 3 * * 7`: weekly fleet inventory | scheduler | 1 | not invocable |
+| (none) | cron `0 3 * * SUN`: weekly fleet inventory | scheduler | 1 | not invocable |
 | (none) | cron `0 4 1 * *`: monthly retention cleanup | scheduler | 1 | not invocable |
 
 Tiers are proposals and are set at registration. `POST /restore/{id}` only reads the R2 object,
@@ -73,16 +73,14 @@ checks its SHA-256 against the stored hash and returns it; it writes nothing, he
   and returns the tool's JSON. No such handler exists yet.
 - **Cron actions.** They have no caller-invocable route. `trigger_backup` covers an on-demand
   backup. Changing a schedule is live configuration.
-- **Weekly inventory never runs.** Cloudflare numbers weekdays 1 = Sunday to 7 = Saturday
-  ([Cron Triggers, supported expressions](https://developers.cloudflare.com/workers/configuration/cron-triggers/#supported-cron-expressions)).
-  `0 3 * * 7` therefore fires on Saturday at 03:00 UTC. The `scheduled()` handler runs
-  `cronWeeklyFleetInventory` only when `getUTCDay() === 0` (Sunday), so the Saturday trigger falls
-  through to the scheduled-backup check and the weekly inventory never runs. The fix, `0 3 * * SUN`,
-  changes the live schedule and is left for the owner.
+- **Weekly inventory waits for a deploy.** The live schedule was `0 3 * * 7`, which Cloudflare reads as
+  Saturday ([Cron Triggers, supported expressions](https://developers.cloudflare.com/workers/configuration/cron-triggers/#supported-cron-expressions)),
+  while the handler runs the inventory only on a Sunday, so it never ran. `wrangler.toml` now says
+  `0 3 * * SUN`, checked by `tests/cron.test.mjs`. The live Worker changes with the next deploy.
 
 ## Verify
 
 ```sh
-node --test tests/sdk-manifest.test.mjs        # parity, no dependencies needed
-npm test                                       # tsc + all node tests (CI runs this)
+npx vitest run tests/sdk-manifest.test.mjs     # parity
+npm test                                       # tsc + all Vitest tests (CI runs this)
 ```

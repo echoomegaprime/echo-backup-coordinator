@@ -2,7 +2,7 @@
 // Every HTTP route in src/index.ts, every cron in wrangler.toml and every flag of the
 // local operator tool must appear in sdk/actions.json, and nothing may appear there that the
 // code does not have. Registration against the live gate (SDK2-SDK5) is not checked here.
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
