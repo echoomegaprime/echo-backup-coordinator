@@ -33,7 +33,7 @@ service = "echo-swarm-brain"
 crons = [
   "0 */6 * * *",   # Check scheduled backups every 6 hours
   "0 2 * * *",     # Nightly D1 backup of all fleet databases
-  "0 3 * * 7",     # Weekly full fleet inventory (Sunday 3am UTC)
+  "0 3 * * SUN",   # Weekly full fleet inventory (Sunday 3am UTC; for Cloudflare 7 is Saturday)
   "0 4 1 * *",     # Monthly retention cleanup (1st of month 4am UTC)
 ]
 
