@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "service": "echo-backup-coordinator",
+  "about": "Action-to-capability manifest for the Echo SDK gate (SDK1). tests/sdk-manifest.test.mjs fails the build when a route, cron or CLI flag is missing here or listed without existing (SDK6). Statuses: unregistered = proposed id, no gate row yet; registered = gate row exists and passed a real invoke probe (needs evidence); not_invocable = no caller-invocable surface (see gap). Ids use the echo.backup_coordinator domain because echo.backup.* is the separate FORGE backup surface.",
+  "actions": [
+    {
+      "cap_id": "echo.backup_coordinator.service_info",
+      "kind": "http",
+      "method": "GET",
+      "path": "/",
+      "auth": "public",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Service banner: name and operational status."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.health",
+      "kind": "http",
+      "method": "GET",
+      "path": "/health",
+      "auth": "public",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Health of D1, KV and R2 bindings."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.dashboard",
+      "kind": "http",
+      "method": "GET",
+      "path": "/dashboard",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "HTML dashboard of recent backup jobs (returns text/html)."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.stats",
+      "kind": "http",
+      "method": "GET",
+      "path": "/stats",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Backup totals, sizes and success counts."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.list_backups",
+      "kind": "http",
+      "method": "GET",
+      "path": "/backups",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "List backup jobs, newest first.",
+      "input": {
+        "worker": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    {
+      "cap_id": "echo.backup_coordinator.get_backup",
+      "kind": "http",
+      "method": "GET",
+      "path": "/backups/{}",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "One backup job by id.",
+      "input": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "cap_id": "echo.backup_coordinator.trigger_backup",
+      "kind": "http",
+      "method": "POST",
+      "path": "/backup/trigger",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": true,
+      "danger_tier": 2,
+      "status": "unregistered",
+      "description": "Run an immediate D1 backup for one worker database into R2.",
+      "input": {
+        "worker_name": {
+          "type": "string",
+          "required": true
+        },
+        "database_name": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "cap_id": "echo.backup_coordinator.list_fleet",
+      "kind": "http",
+      "method": "GET",
+      "path": "/fleet",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Fleet inventory of workers and their databases."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.get_fleet_worker",
+      "kind": "http",
+      "method": "GET",
+      "path": "/fleet/{}",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Inventory and recent backups for one worker.",
+      "input": {
+        "worker": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    {
+      "cap_id": "echo.backup_coordinator.list_schedules",
+      "kind": "http",
+      "method": "GET",
+      "path": "/schedules",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Configured backup schedules."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.create_schedule",
+      "kind": "http",
+      "method": "POST",
+      "path": "/schedules",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": true,
+      "danger_tier": 2,
+      "status": "unregistered",
+      "description": "Add a backup schedule.",
+      "input": {
+        "worker_name": {
+          "type": "string",
+          "required": true
+        },
+        "database_name": {
+          "type": "string",
+          "required": true
+        },
+        "backup_type": {
+          "type": "string",
+          "required": true
+        },
+        "cron_expression": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "cap_id": "echo.backup_coordinator.list_retention",
+      "kind": "http",
+      "method": "GET",
+      "path": "/retention",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Retention policy per backup type."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.update_retention",
+      "kind": "http",
+      "method": "POST",
+      "path": "/retention",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": true,
+      "danger_tier": 2,
+      "status": "unregistered",
+      "description": "Change a retention policy; shorter retention lets cleanup delete older backups.",
+      "input": {
+        "backup_type": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "cap_id": "echo.backup_coordinator.verify_restore",
+      "kind": "http",
+      "method": "POST",
+      "path": "/restore/{}",
+      "auth": "service_token (X-Echo-API-Key, held server-side in the gate's static_headers)",
+      "mutating": false,
+      "danger_tier": 1,
+      "status": "unregistered",
+      "description": "Check a completed backup: read its R2 object, compare its SHA-256 with the stored hash and return its header. Writes nothing to the source database.",
+      "input": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "cap_id": null,
+      "kind": "cron",
+      "schedule": "0 */6 * * *",
+      "auth": "worker_scheduler",
+      "mutating": true,
+      "danger_tier": 1,
+      "status": "not_invocable",
+      "description": "Check configured schedules and run backups that are due.",
+      "gap": "Scheduled system action with no caller-invocable route. On-demand backups are covered by echo.backup_coordinator.trigger_backup; changing a schedule is live configuration."
+    },
+    {
+      "cap_id": null,
+      "kind": "cron",
+      "schedule": "0 2 * * *",
+      "auth": "worker_scheduler",
+      "mutating": true,
+      "danger_tier": 1,
+      "status": "not_invocable",
+      "description": "Nightly D1 backup of every fleet database.",
+      "gap": "Scheduled system action with no caller-invocable route. On-demand backups are covered by echo.backup_coordinator.trigger_backup; changing a schedule is live configuration."
+    },
+    {
+      "cap_id": null,
+      "kind": "cron",
+      "schedule": "0 3 * * SUN",
+      "auth": "worker_scheduler",
+      "mutating": true,
+      "danger_tier": 1,
+      "status": "not_invocable",
+      "description": "Weekly full fleet inventory.",
+      "gap": "Scheduled system action with no caller-invocable route. On-demand backups are covered by echo.backup_coordinator.trigger_backup; changing a schedule is live configuration."
+    },
+    {
+      "cap_id": null,
+      "kind": "cron",
+      "schedule": "0 4 1 * *",
+      "auth": "worker_scheduler",
+      "mutating": true,
+      "danger_tier": 1,
+      "status": "not_invocable",
+      "description": "Monthly retention cleanup of expired backups.",
+      "gap": "Scheduled system action with no caller-invocable route. On-demand backups are covered by echo.backup_coordinator.trigger_backup; changing a schedule is live configuration."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.capacity_trend",
+      "kind": "cli",
+      "script": "scripts/local_backup_check.py",
+      "flags": [
+        "--source",
+        "--previous"
+      ],
+      "auth": "host_local",
+      "mutating": false,
+      "danger_tier": 0,
+      "status": "unregistered",
+      "description": "Identify the source volume, record a dated capacity sample and compare it with earlier samples of the same volume.",
+      "gap": "Host-local operator tool. There is no service handler: a gate capability needs a handler that runs this check on the archive host (for example dispatched through Echo Nexus or ESH). Not built yet."
+    },
+    {
+      "cap_id": "echo.backup_coordinator.sample_restore_check",
+      "kind": "cli",
+      "script": "scripts/local_backup_check.py",
+      "flags": [
+        "--source",
+        "--manifest",
+        "--scratch",
+        "--expect-device"
+      ],
+      "auth": "host_local",
+      "mutating": false,
+      "danger_tier": 1,
+      "status": "unregistered",
+      "description": "Restore a bounded manifest of files into temporary storage on a separate volume and verify each by independent SHA-256 readback. Refuses a mismatched source device or a scratch directory on the source volume.",
+      "gap": "Host-local operator tool. There is no service handler: a gate capability needs a handler that runs this check on the archive host (for example dispatched through Echo Nexus or ESH). Not built yet."
+    }
+  ]
+}
