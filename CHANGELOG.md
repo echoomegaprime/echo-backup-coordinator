@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The tests run with Vitest instead of the test runner of Node, so that the ECHO Finisher can run
+  them. `npm test` stays the command.
+
 ### Security
 
 - Replaced the raw `key === env.ECHO_API_KEY` comparison in `checkAuth` with a constant-time
@@ -13,6 +18,10 @@ All notable changes to this project are documented here. Format follows
 
 ### Fixed
 
+- **The weekly fleet inventory never ran.** Its cron `0 3 * * 7` fires on Saturday, because Cloudflare
+  counts the days from 1 = Sunday to 7 = Saturday, while the handler takes the inventory on Sunday
+  only. The cron is now `0 3 * * SUN`. `tests/cron.test.mjs` checks the configured day against the
+  handler. The live schedule changes with the next deploy.
 - **The HTML operations dashboard was completely unreachable.** The router's unauthenticated
   `path === '/'` branch always returns before the authenticated `handleDashboard` branch --
   guarded by the identical condition, later in the function -- could ever run. The fully-built
